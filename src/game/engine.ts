@@ -210,6 +210,7 @@ export interface EngineCallbacks {
   onHudUpdate: (snapshot: HudSnapshot) => void;
   onMatchEnd: (result: MatchResult) => void;
   onPauseRequest: () => void;
+  onReady?: () => void;
 }
 
 const WEATHER_ORDER: Array<Exclude<WeatherId, 'dynamic'>> = ['clear', 'sunset', 'rain', 'fog'];
@@ -360,6 +361,7 @@ export class WingsOfSteelEngine {
   private spectateVel = new THREE.Vector3(0, 0, 0);
   private elapsedTime = 0;
   private matchTimeLimit = 240;
+  private readyEmitted = false;
   private hitstopTimer = 0;
   private cameraShake = 0;
   private hitMarkerSeq = 0;
@@ -2775,6 +2777,10 @@ export class WingsOfSteelEngine {
     }
 
     this.renderer.render(this.scene, this.camera);
+    if (!this.readyEmitted) {
+      this.readyEmitted = true;
+      this.callbacks.onReady?.();
+    }
     this.scheduleNextFrame();
   };
 

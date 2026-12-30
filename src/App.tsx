@@ -9,6 +9,7 @@ import {
   Users,
 } from 'lucide-react';
 import { HudOverlay } from './components/HudOverlay';
+import { LoadingScreen } from './components/LoadingScreen';
 import {
   CustomizeModal,
   LeaderboardModal,
@@ -109,6 +110,12 @@ export default function App() {
 
   const [screen, setScreen] = useState<ScreenState>('title');
   const [modal, setModal] = useState<ActiveModal>('none');
+  const [loading, setLoading] = useState({
+    visible: true,
+    progress: 18,
+    label: 'Inspecting ODM gear…',
+  });
+  const deployTimerRef = useRef<number | null>(null);
   const [customization, setCustomization] = useState<PlayerCustomization>(() => loadCustomization());
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
   const [settingsTab, setSettingsTab] = useState<'general' | 'hud'>('general');
@@ -206,12 +213,30 @@ export default function App() {
     const net = new MultiplayerClient();
     netRef.current = net;
 
+    const t1 = window.setTimeout(() => {
+      setLoading((prev) => (prev.visible && prev.progress < 52 ? { ...prev, progress: 52, label: 'Building district geometry…' } : prev));
+    }, 120);
+    const t2 = window.setTimeout(() => {
+      setLoading((prev) => (prev.visible && prev.progress < 80 ? { ...prev, progress: 80, label: 'Sealing outer gates…' } : prev));
+    }, 320);
+    let dismissed = false;
+    const finishBoot = () => {
+      if (dismissed) return;
+      dismissed = true;
+      setLoading({ visible: true, progress: 100, label: 'Ready for deployment' });
+      window.setTimeout(() => {
+        setLoading((prev) => ({ ...prev, visible: false }));
+      }, 280);
+    };
+    const safetyTimer = window.setTimeout(finishBoot, 2200);
+
     const engine = new WingsOfSteelEngine(
       mount,
       net,
       loadCustomization(),
       loadSettings(),
       {
+        onReady: finishBoot,
         onHudUpdate: (snap) => setHud(snap),
         onMatchEnd: async (res) => {
           setScreen(res.victory ? 'victory' : 'defeat');
@@ -276,8 +301,13 @@ export default function App() {
         };
         setMatchConfig(cfg);
         setModal('none');
+        setLoading({ visible: true, progress: 65, label: 'Joining squad mission…' });
         setScreen('playing');
-        engine.startMatch(cfg);
+        window.setTimeout(() => {
+          engine.startMatch(cfg);
+          setLoading({ visible: true, progress: 100, label: 'Deployed' });
+          window.setTimeout(() => setLoading((prev) => ({ ...prev, visible: false })), 240);
+        }, 120);
       },
     });
 
@@ -288,6 +318,10 @@ export default function App() {
     window.addEventListener('online', handleOnline);
 
     return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.clearTimeout(safetyTimer);
+      if (deployTimerRef.current) window.clearTimeout(deployTimerRef.current);
       window.removeEventListener('online', handleOnline);
       engine.dispose();
       net.dispose();
@@ -342,6 +376,18 @@ export default function App() {
     engineRef.current?.setPreviewMode(next === 'customize');
   }, []);
 
+  const runWithLoading = useCallback((label: string, action: () => void) => {
+    if (deployTimerRef.current) window.clearTimeout(deployTimerRef.current);
+    setLoading({ visible: true, progress: 45, label });
+    deployTimerRef.current = window.setTimeout(() => {
+      action();
+      setLoading({ visible: true, progress: 100, label: 'Deployed' });
+      deployTimerRef.current = window.setTimeout(() => {
+        setLoading((prev) => ({ ...prev, visible: false }));
+      }, 240);
+    }, 110);
+  }, []);
+
   const handleQuickPlay = useCallback(() => {
     tryLockLandscape();
     const cfg: MatchConfig = {
@@ -351,9 +397,11 @@ export default function App() {
     };
     setMatchConfig(cfg);
     setModal('none');
-    setScreen('playing');
-    engineRef.current?.startMatch(cfg);
-  }, [matchConfig, tryLockLandscape]);
+    runWithLoading(`Deploying to ${cfg.mapId}…`, () => {
+      setScreen('playing');
+      engineRef.current?.startMatch(cfg);
+    });
+  }, [matchConfig, runWithLoading, tryLockLandscape]);
 
   const handleStartOffline = useCallback(() => {
     tryLockLandscape();
@@ -364,9 +412,11 @@ export default function App() {
     };
     setMatchConfig(cfg);
     setModal('none');
-    setScreen('playing');
-    engineRef.current?.startMatch(cfg);
-  }, [matchConfig, tryLockLandscape]);
+    runWithLoading(`Deploying to ${cfg.mapId}…`, () => {
+      setScreen('playing');
+      engineRef.current?.startMatch(cfg);
+    });
+  }, [matchConfig, runWithLoading, tryLockLandscape]);
 
   const handleCreateRoom = useCallback(async () => {
     setRoomError('');
@@ -490,9 +540,11 @@ export default function App() {
 
   const handleRestart = useCallback(() => {
     setModal('none');
-    setScreen('playing');
-    engineRef.current?.startMatch(matchConfig);
-  }, [matchConfig]);
+    runWithLoading('Reloading battlefield…', () => {
+      setScreen('playing');
+      engineRef.current?.startMatch(matchConfig);
+    });
+  }, [matchConfig, runWithLoading]);
 
   const handleStartSpectate = useCallback(() => {
     tryLockLandscape();
@@ -504,9 +556,11 @@ export default function App() {
     };
     setMatchConfig(cfg);
     setModal('none');
-    setScreen('playing');
-    engineRef.current?.startSpectatorMatch(cfg);
-  }, [matchConfig, tryLockLandscape]);
+    runWithLoading('Initializing spectator cam…', () => {
+      setScreen('playing');
+      engineRef.current?.startSpectatorMatch(cfg);
+    });
+  }, [matchConfig, runWithLoading, tryLockLandscape]);
 
   const handleContinueEndless = useCallback(() => {
     setModal('none');
@@ -761,6 +815,13 @@ export default function App() {
           onClose={() => openModal('none')}
         />
       )}
+
+      {/* Boot & Match Deployment Loading Screen */}
+      <LoadingScreen
+        visible={loading.visible}
+        progress={loading.progress}
+        label={loading.label}
+      />
     </div>
   );
 }

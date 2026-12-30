@@ -87,10 +87,22 @@ body,
   animation: tilt-landscape 2s ease-in-out infinite;
 }
 
+@keyframes loading-sheen {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+
+.animate-loading-sheen {
+  width: 45%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
+  animation: loading-sheen 1.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-hit-flash,
   .animate-damage-vignette,
-  .animate-tilt-landscape {
+  .animate-tilt-landscape,
+  .animate-loading-sheen {
     animation: none;
   }
 }
