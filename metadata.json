@@ -1,0 +1,6 @@
+{
+  "name": "Wings of Steel",
+  "description": "Fast-paced 3D ODM gear titan-slaying action game for mobile and desktop with 4-player online and offline co-op, PvP deathmatch, destructible districts, dynamic weather, boss battles, and global leaderboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

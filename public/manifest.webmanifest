@@ -1,0 +1,10 @@
+{
+  "name": "Wings of Steel",
+  "short_name": "WingsOfSteel",
+  "description": "Fast-paced 3D ODM gear titan-slaying action game with 4-player online and offline co-op, PvP deathmatch, destructible districts, dynamic weather, and boss raids.",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#14181d",
+  "theme_color": "#14181d"
+}

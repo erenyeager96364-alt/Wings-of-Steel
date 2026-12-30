@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", sans-serif;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #14181d;
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  font-family: var(--font-sans);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.touch-pad {
+  touch-action: none;
+}
+
+.pb-safe {
+  padding-bottom: max(12px, var(--sab));
+}
+
+.pt-safe {
+  padding-top: max(10px, var(--sat));
+}
+
+.pl-safe {
+  padding-left: max(12px, var(--sal));
+}
+
+.pr-safe {
+  padding-right: max(12px, var(--sar));
+}
+
+@keyframes hit-flash {
+  0% { opacity: 0.72; transform: scale(1.18); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+.animate-hit-flash {
+  animation: hit-flash 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes damage-vignette {
+  0% { opacity: 0.65; }
+  100% { opacity: 0; }
+}
+
+.animate-damage-vignette {
+  animation: damage-vignette 420ms ease-out forwards;
+}
+
+@keyframes tilt-landscape {
+  0%, 20% { transform: rotate(0deg); }
+  65%, 100% { transform: rotate(-90deg); }
+}
+
+.animate-tilt-landscape {
+  animation: tilt-landscape 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hit-flash,
+  .animate-damage-vignette,
+  .animate-tilt-landscape {
+    animation: none;
+  }
+}
+
+/* Custom sleek scrollbars inside modal panels */
+.panel-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.panel-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+}
+.panel-scroll::-webkit-scrollbar-thumb {
+  background: rgba(217, 155, 38, 0.38);
+  border-radius: 3px;
+}

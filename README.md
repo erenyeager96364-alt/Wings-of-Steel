@@ -1,11 +1,19 @@
-<div align="center">
+# Wings of Steel — ODM Titan Action
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Fast-paced 3D ODM gear titan-slaying action game built with React, Three.js, Tailwind CSS, and optional Express + WebSocket multiplayer backend. Optimized for both iOS/Android touch screens and desktop.
 
-  <h1>Built with AI Studio</h2>
+## Deploy to Cloudflare Pages (GitHub)
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+1. Push this repository to GitHub.
+2. In **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**, select the repo.
+3. Configure the build:
+   - **Framework preset**: `Vite`
+   - **Build command**: `npx vite build`
+   - **Build output directory**: `dist`
+4. Deploy! `public/_redirects` handles SPA routing automatically.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+On static Cloudflare Pages hosting, the game runs seamlessly out of the box with **Offline 4-Player AI Squad**, full ODM combat, dynamic weather, destructible maps, boss raids, and **localStorage rankings**.
 
-</div>
+### Optional: Online Multiplayer & Global Server Rankings
+
+Deploy `server.ts` (`npm run build && npm start`) to any Node/WebSocket host, then set the `VITE_BACKEND_URL` environment variable in Cloudflare Pages to point to that server URL.
